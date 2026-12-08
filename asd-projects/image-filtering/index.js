@@ -4,6 +4,8 @@ $(document).ready(function () {
   render($("#display"), image);
   $("#apply").on("click", applyAndRender);
   $("#reset").on("click", resetAndRender);
+  $("#reddify").on("click", applyReddify);
+  $("#decBlue").on("click", applyDecBlue);
 });
 
 /////////////////////////////////////////////////////////
@@ -20,11 +22,20 @@ function resetAndRender() {
 // all of your apply functions
 function applyAndRender() {
   // Multiple TODOs: Call your apply function(s) here
-
-  
+applyFilterNoBackground(increaseGreenByBlue);
 
   // do not change the below line of code
   render($("#display"), image);
+}
+
+function applyReddify(){
+  applyFilterNoBackground(reddify)
+   render($("#display"), image);
+}
+
+function applyDecBlue(){
+  applyFilterNoBackground(decreaseBlue)
+   render($("#display"), image);
 }
 
 /////////////////////////////////////////////////////////
@@ -32,18 +43,63 @@ function applyAndRender() {
 /////////////////////////////////////////////////////////
 
 // TODO 1, 2, 3 & 5: Create the applyFilter function here
-
+function applyFilter(filterFunction){
+  for(var row = 0; row < image.length; row++){
+    for(var col = 0; col < image[row].length; col++){
+      var pixel = image[row][col];
+      var pixelArray = rgbStringToArray(pixel);
+      //console.log(pixelArray)
+      //Modify color values late here
+      filterFunction(pixelArray);
+      //reddify(pixelArray);
+       var updatedPixel = rgbArrayToString(pixelArray);
+      image[row][col] = updatedPixel;
+      //console.log(image[row][col])
+    }
+  }
+}
 
 // TODO 9 Create the applyFilterNoBackground function
-
+function applyFilterNoBackground(filterFunction){
+  var backColor = image[0][0];
+    for(var row = 0; row < image.length; row++){
+    for(var col = 0; col < image[row].length; col++){
+      var pixel = image[row][col];
+      if(pixel !== backColor){
+        var pixelArray = rgbStringToArray(pixel);
+        //Modify array here
+      filterFunction(pixelArray);
+       var updatedPixel = rgbArrayToString(pixelArray);
+      image[row][col] = updatedPixel;
+      }
+      }
+    }
+}
 
 // TODO 6: Create the keepInBounds function
-
+function keepInBounds(num){
+  if(num < 0){
+    return 0;
+  } else if (num > 255){
+    return 255;
+  } else {
+    return num;
+  }
+}
 
 // TODO 4: Create reddify filter function
-
+function reddify(array){
+  array[RED] = 220;
+}
 
 // TODO 7 & 8: Create more filter functions
-
+function decreaseBlue(array){
+  array[BLUE] -= 50;
+  array[BLUE] = keepInBounds(array[BLUE])
+}
+function increaseGreenByBlue(array){
+  array[GREEN] += array[BLUE];
+  array[GREEN] = keepInBounds(array[GREEN])
+}
 
 // CHALLENGE code goes below here
